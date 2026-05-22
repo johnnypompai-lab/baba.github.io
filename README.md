@@ -40,6 +40,7 @@
             height: 180px;
             margin-bottom: 20px;
             border-radius: 15px;
+            transition: all 0.3s ease;
         }
 
         h1 {
@@ -47,15 +48,18 @@
             font-size: 1.8rem;
             margin-bottom: 30px;
             line-height: 1.4;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .buttons {
             display: flex;
             justify-content: center;
             gap: 20px;
-            position: relative;
-            height: 60px;
             align-items: center;
+            min-height: 150px; /* Space for growing button */
         }
 
         button {
@@ -65,24 +69,23 @@
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
         }
 
         #yesBtn {
             background-color: #ff4d6d;
             color: white;
+            z-index: 5;
         }
 
         #yesBtn:hover {
-            transform: scale(1.1);
             background-color: #ff758f;
         }
 
         #noBtn {
             background-color: #a2a2a2;
             color: white;
-            position: absolute;
         }
 
         /* Floating hearts animation */
@@ -109,34 +112,78 @@
             <!-- Cute shy waiting bear GIF -->
             <img id="cuteGif" src="https://media.tenor.com/w28_SWhfS7IAAAAi/tkthao219-bubududu.gif" alt="Cute shy bear">
         </div>
-        <h1 id="question">Hey Baba, will you do me the honor of going on a date with me? 🌹</h1>
+        <h1 id="question">Hey beautiful, will you do me the honor of going on a date with me? 🌹</h1>
         <div class="buttons">
             <button id="yesBtn" onclick="celebrate()">Yes!</button>
-            <button id="noBtn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+            <button id="noBtn" onclick="handleNoClick()">No</button>
         </div>
     </div>
 
     <script>
-        // Make the "No" button run away on hover or click
-        function moveButton() {
-            const noBtn = document.getElementById('noBtn');
-            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 40) + 20;
-            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 40) + 20;
+        let noClickCount = 0;
+
+        // Messages that show up on the button and heading as she clicks No
+        const noButtonTexts = ["No", "Are you sure?", "Are you very sure??", "Think about it again...", "Yes! ❤️"];
+        const questionTexts = [
+            "Hey beautiful, will you do me the honor of going on a date with me? 🌹",
+            "Wait... are you really sure? 🥺",
+            "Are you absolutely, 100% positive?? 💔",
+            "Please? I'll buy you snacks! 🧸✨",
+            "Okay, look at your choices now! 😉"
+        ];
+
+        function handleNoClick() {
+            noClickCount++;
             
-            noBtn.style.position = 'fixed';
-            noBtn.style.left = x + 'px';
-            noBtn.style.top = y + 'px';
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const question = document.getElementById('question');
+            const gif = document.getElementById('cuteGif');
+
+            // 1. If she clicks the final transformed "Yes" button
+            if (noClickCount >= 4) {
+                celebrate();
+                return;
+            }
+
+            // 2. Change the question and button texts based on how many clicks
+            question.innerHTML = questionTexts[noClickCount];
+            noBtn.innerHTML = noButtonTexts[noClickCount];
+
+            // 3. Update the GIF to look sadder as she says no
+            if (noClickCount === 1) {
+                gif.src = "https://media.tenor.com/7b77S9b7X3MAAAAi/bubu-bubu-dudu.gif"; // Sad pleading bear
+            } else if (noClickCount === 2) {
+                gif.src = "https://media.tenor.com/Y7F7g-v8_68AAAAi/bubu-dudu-sad.gif"; // Crying bear
+            }
+
+            // 4. Make the "Yes" button grow massive, and the "No" button shrink
+            let yesScale = 1 + (noClickCount * 0.4); 
+            let noScale = 1 - (noClickCount * 0.15);
+
+            yesBtn.style.transform = `scale(${yesScale})`;
+            noBtn.style.transform = `scale(${noScale})`;
+
+            // 5. Turn the No button into a pink YES button on the final stage
+            if (noClickCount === 3) {
+                setTimeout(() => {
+                    noBtn.innerHTML = "Yes! ❤️";
+                    noBtn.style.backgroundColor = "#ff4d6d";
+                    noBtn.style.transform = "scale(1.2)";
+                    question.innerHTML = "Okay, look at your choices now! 😉";
+                }, 1000);
+            }
         }
 
-        // What happens when she clicks YES
+        // What happens when she clicks YES (or the forced alternative)
         function celebrate() {
-            const card = document.getElementById('card');
             const gif = document.getElementById('cuteGif');
             const question = document.getElementById('question');
             const buttons = document.querySelector('.buttons');
 
             // Change content to happy dancing bears hug GIF
             gif.src = "https://media.tenor.com/gU_Nf6f7y9UAAAAi/goma-happy.gif"; 
+            gif.style.transform = "scale(1)";
             question.innerHTML = "Yay! 🎉 I can't wait! I'll text you the details. ❤️";
             buttons.style.display = 'none';
 
